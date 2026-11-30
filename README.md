@@ -74,6 +74,11 @@ $LASTEXITCODE
    - **Cache Hit (`CACHED`):** `[2/5] WORKDIR /app`, `[3/5] COPY requirements.txt .`, and `[4/5] RUN pip install ...` are `CACHED` during the `v2` build because `requirements.txt` did not change.
    - **Cache Miss:** `[5/5] COPY app.py .` (`0.1s`, not `CACHED`) is a cache miss because `app.py` was modified for `v2`, triggering a rebuild of that layer.
    - **Cleanup:** Both `epita-flask-v1` and `epita-flask-v2` containers were stopped and removed via `docker rm -f epita-flask-v1 epita-flask-v2`.
+5. **Step 7–9 — Connecting `epita-flask:v2` to `mysql:8.4` Container (`/db-time`):**
+   - Started `epita-mysql` (`mysql:8.4`) on port `3306` with `MYSQL_DATABASE=flask`, `MYSQL_USER=flask`, and `MYSQL_PASSWORD=flaskpass`.
+   - Started `epita-class3-v2` (`epita-flask:v2`) on host port `8001` passing `DB_HOST=host.docker.internal`, `DB_USER=flask`, `DB_PASSWORD=flaskpass`, and `DB_NAME=flask`.
+   - Verified `curl.exe http://localhost:8001/db-time` returns `{"database_time":"2026-11-30 14:53:24","version":"v2"}` (`200 OK`).
+
 
 
 
