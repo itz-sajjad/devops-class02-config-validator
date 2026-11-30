@@ -20,3 +20,7 @@ Thumbs.db
 # Course handout (keep locally, do not track in repo)
 CLASS-02-STUDENT-HANDOUT.md
 CLASS-03-STUDENT-HANDOUT.md
+CLASS-04-STUDENT-HANDOUT.md
+
+# SQL dumps (do not commit database dumps)
+*.sql
