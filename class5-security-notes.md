@@ -1,0 +1,48 @@
+# Class 5 - Container security and CI checks
+
+## Step 1 - Unsafe settings in insecure-compose.yaml
+
+Diff: `Evidence/class5-step1-hardening-diff.txt` (`git diff --no-index insecure-compose.yaml compose.yaml`)
+
+- `user: "0"` - web runs as root. If someone exploits the app they are root inside the container.
+- `privileged: true` - gives the container almost full access to the host (all capabilities, host devices). A container escape becomes easy.
+- `DB_PASSWORD` and `MYSQL_ROOT_PASSWORD` written directly in the yaml - anyone who reads the repo gets the DB passwords.
+- `ports: ["8000:8000"]` - binds on all interfaces (0.0.0.0), so the app is reachable from the whole network, not just my machine.
+- `ports: ["3306:3306"]` on db - MySQL is exposed outside Docker. Nothing needs to reach it except web.
+- No healthcheck / depends_on, no volume, no memory or cpu limit.
+
+## Step 2 - Safer settings and trade-offs
+
+What compose.yaml does instead:
+
+| Unsafe | Safer | Trade-off |
+|---|---|---|
+| `user: "0"` | non-root user `10001` from the Dockerfile | app can't bind ports < 1024 or write outside its own files |
+| `privileged: true` | `cap_drop: [ALL]`, `no-new-privileges:true` | tools that need extra capabilities (ping, strace...) won't work in the container |
+| passwords in yaml | `${DB_PASSWORD:?...}` from `.env` (gitignored), `.env.example` with placeholders | everyone has to create their own `.env` before `docker compose up` |
+| `8000:8000` | `127.0.0.1:8000:8000` | can't open the app from another device on the network |
+| db `3306:3306` | no port on db, only reachable as `db` on the compose network | can't connect with a DB client from the host, need `docker compose exec db mysql ...` |
+| writable filesystem | `read_only: true` + `tmpfs: [/tmp]` | can't write anywhere except `/tmp`, so no hot-fixing files inside the container |
+| no limits | `mem_limit: 256m`, `cpus: 1.0` | app could get OOM killed under heavy load |
+
+App still works with these controls: `Evidence/class5-step2-healthy-app-hardened.txt`
+- `/health` -> 200 `{"status":"ok"}`
+- `/db-time` -> 200 with `database_time`
+- `id` in web -> `uid=10001(appuser)`
+- `touch /app/test.txt` -> `Read-only file system` (the trade-off), `touch /tmp/test.txt` works
+- `docker inspect` -> `Privileged=false`, `CapDrop=[ALL]`, `ReadonlyRootfs=true`, `no-new-privileges:true`
+
+## Step 3 - Scan findings triage (scan-findings.csv)
+
+| Finding | Decision | Reason | Owner |
+|---|---|---|---|
+| SYNTHETIC-1 HTTP parser (critical) | Fix now, block release until patched | reachable from public requests and a patched version exists, so no reason to wait | app developer (bump the dependency + rebuild image) |
+| SYNTHETIC-2 build-only compiler (high) | Verify, then fix or close | only reported in the build stage. If it's not in the runtime image it can't be exploited at runtime. Check the final image; if it's there, remove it (multi-stage build / slim base) | DevOps / whoever owns the Dockerfile |
+| SYNTHETIC-3 optional library (medium) | Investigate, accept temporarily with a review date | no patch and reachability unknown. Check if we actually import/use it; if not, remove it. If yes, track it and re-check when a patch comes out | app developer, security reviews the decision |
+
+## Step 4 - Failing then passing CI run
+
+Workflow: `.github/workflows/ci.yml` (installs requirements, runs `validator.py valid.env.example` and `test_app.py`).
+
+- Failing run (test deliberately broken): see below
+- Passing run (after fix): see below
