@@ -79,6 +79,26 @@ Run (#9): https://github.com/itz-sajjad/devops-class02-config-validator/actions/
 Screenshots: `Evidence/class5-step5-repo-secret.png`, `Evidence/class5-step5-repo-variable.png`,
 `Evidence/class5-step5-secret-and-variable-log.png`
 
+## Step 6 - Deploy job: push the image to Docker Hub
+
+New job `deploy` in `ci.yml`:
+
+- `needs: test`, so it only runs if the tests passed
+- builds the image from the `Dockerfile` and tags it with the commit sha (`github.sha`),
+  so every image points to the exact commit it was built from
+- logs in with `docker/login-action` (official Docker action, pinned to a commit SHA)
+- pushes the image to Docker Hub
+- removes the local copy, pulls it back from Docker Hub and prints the digest (`sha256:...`)
+
+Login settings (Settings > Secrets and variables > Actions):
+
+- variable `DOCKERHUB_USERNAME`, not sensitive, so it's a variable (also keeps it readable in the logs)
+- secret `DOCKERHUB_TOKEN`, an access token (Read & Write) instead of the account password,
+  can be revoked any time without changing the password
+
+The tag is the commit sha, the digest is the hash of the image content. A tag can be moved to
+another image, the digest can't, so the digest is what proves which image was pushed.
+
 - variable: for normal config (not sensitive), visible to anyone who can read the logs
 - secret: encrypted, never shown again after saving, GitHub masks it in the logs
 - in a real project we don't echo secrets at all, masking only works on the exact value
