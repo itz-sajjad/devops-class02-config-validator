@@ -1,0 +1,20 @@
+Test output for the failing commit 029641f (same command as the CI step)
+
+$ .venv/bin/python -m unittest discover -s tests -v
+test_behaviour_and_identity (test_app.ApplicationTests.test_behaviour_and_identity) ... FAIL
+test_database_query (test_app.ApplicationTests.test_database_query) ... ok
+test_dependency_failure_is_not_process_failure (test_app.ApplicationTests.test_dependency_failure_is_not_process_failure) ... ok
+test_readiness_failure (test_app.ApplicationTests.test_readiness_failure) ... ok
+
+======================================================================
+FAIL: test_behaviour_and_identity (test_app.ApplicationTests.test_behaviour_and_identity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_app.py", line 12, in test_behaviour_and_identity
+    self.assertEqual(self.client.get("/version").json["version"], "v99")
+AssertionError: 'v2' != 'v99'
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.044s
+
+FAILED (failures=1)

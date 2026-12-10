@@ -1,0 +1,37 @@
+﻿PS> docker compose ps
+NAME                IMAGE                     COMMAND                  SERVICE   CREATED         STATUS                PORTS
+epita-flask-db-1    mysql:8.4                 "docker-entrypoint.s…"   db        9 days ago      Up 9 days (healthy)   3306/tcp, 33060/tcp
+epita-flask-web-1   epita-flask:development   "gunicorn --bind 0.0…"   web       7 seconds ago   Up 3 seconds          127.0.0.1:8000->8000/tcp
+
+PS> curl.exe -i http://localhost:8000/health
+HTTP/1.1 200 OK
+Server: gunicorn
+Date: Thu, 10 Dec 2026 09:21:51 GMT
+Connection: close
+Content-Type: application/json
+Content-Length: 16
+
+{"status":"ok"}
+
+PS> curl.exe -i http://localhost:8000/db-time
+HTTP/1.1 200 OK
+Server: gunicorn
+Date: Thu, 10 Dec 2026 09:21:52 GMT
+Connection: close
+Content-Type: application/json
+Content-Length: 55
+
+{"database_time":"2026-12-10 09:21:52","version":"v2"}
+
+PS> docker compose exec web id
+uid=10001(appuser) gid=10001(appuser) groups=10001(appuser)
+
+PS> docker compose exec web touch /app/test.txt
+touch: cannot touch '/app/test.txt': Read-only file system
+
+PS> docker compose exec web touch /tmp/test.txt
+
+exit code: 0
+PS> docker inspect epita-flask-web-1 --format '{{.HostConfig.Privileged}} {{.HostConfig.CapDrop}} {{.HostConfig.ReadonlyRootfs}} {{.HostConfig.SecurityOpt}}'
+false [ALL] true [no-new-privileges:true]
+

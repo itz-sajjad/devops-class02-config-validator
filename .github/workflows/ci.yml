@@ -1,0 +1,44 @@
+name: Test and publish Flask
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -r requirements.txt
+          .venv/bin/python -m unittest discover -s tests -v
+      - name: Show secret and variable
+        env:
+          DEMO_SECRET: ${{ secrets.DEMO_SECRET }}
+          APP_ENV: ${{ vars.APP_ENV }}
+        run: |
+          echo "Variable APP_ENV = $APP_ENV"
+          echo "Secret DEMO_SECRET = $DEMO_SECRET"
+  deploy:
+    needs: test
+    runs-on: ubuntu-24.04
+    env:
+      IMAGE: ${{ vars.DOCKERHUB_USERNAME }}/epita-flask:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Build image tagged with commit sha
+        run: docker build -t "$IMAGE" .
+      - name: Log in to Docker Hub
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Push image
+        run: docker push "$IMAGE"
+      - name: Pull image and show digest
+        run: |
+          docker rmi "$IMAGE"
+          docker pull "$IMAGE"
+          docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE"
