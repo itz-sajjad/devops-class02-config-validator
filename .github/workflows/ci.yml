@@ -14,3 +14,10 @@ jobs:
           python3 -m venv .venv
           .venv/bin/pip install -r requirements.txt
           .venv/bin/python -m unittest discover -s tests -v
+      - name: Show secret and variable
+        env:
+          DEMO_SECRET: ${{ secrets.DEMO_SECRET }}
+          APP_ENV: ${{ vars.APP_ENV }}
+        run: |
+          echo "Variable APP_ENV = $APP_ENV"
+          echo "Secret DEMO_SECRET = $DEMO_SECRET"
