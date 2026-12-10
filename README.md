@@ -44,3 +44,12 @@ Screenshots for each step are in `Evidence/`.
 - **Step 3:** Changed `DB_HOST` back to `db` and recreated `web`. `/db-time` worked again (`200 ok`).
 - **Step 4 (Volume persistence):** Inserted a test row in MySQL (`lab4_records`), recreated the `db` container (`docker compose up -d --no-deps --force-recreate db`), and verified the row was still there thanks to the `dbdata` volume.
 - **Step 5 & 6 (Dump & Restore):** Dumped the `flask` database with `mysqldump`, restored it into a new `restore_exercise` database, and queried the restored row from `restore_exercise`.
+
+## Class 5 - Container Security & CI
+
+Details in `class5-security-notes.md`, evidence in `Evidence/class5-*`.
+
+- **Step 1:** Compared `insecure-compose.yaml` with `compose.yaml` (root user, privileged, passwords in yaml, ports open on all interfaces).
+- **Step 2:** Hardened settings in `compose.yaml`, app still returns `/health` and `/db-time` with non-root user, read-only filesystem and all capabilities dropped.
+- **Step 3:** Triage of the 3 findings in `scan-findings.csv`.
+- **Step 4:** GitHub Actions workflow in `.github/workflows/ci.yml`. Failing run: https://github.com/itz-sajjad/devops-class02-config-validator/actions/runs/48513893605 , passing run after fix: https://github.com/itz-sajjad/devops-class02-config-validator/actions/runs/48514102671

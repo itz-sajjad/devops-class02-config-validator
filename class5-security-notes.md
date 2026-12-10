@@ -44,5 +44,9 @@ App still works with these controls: `Evidence/class5-step2-healthy-app-hardened
 
 Workflow: `.github/workflows/ci.yml` (installs requirements, runs `validator.py valid.env.example` and `test_app.py`).
 
-- Failing run (test deliberately broken): see below
-- Passing run (after fix): see below
+- Failing run, commit `b8b269e` (changed the expected version in `test_app.py` to `"v99"`):
+  https://github.com/itz-sajjad/devops-class02-config-validator/actions/runs/48513893605
+  Install and validator steps passed, `Run unit tests` failed because `/version` returns `v2`, not `v99`.
+- Passing run, commit `fc8584a` (put back `CODE_VERSION`):
+  https://github.com/itz-sajjad/devops-class02-config-validator/actions/runs/48514102671
+  All steps green.
