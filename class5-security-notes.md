@@ -63,3 +63,19 @@ https://github.com/itz-sajjad/devops-class02-config-validator/pull/4
 First try (before the workflow from class, tests were still in the root): failing run
 https://github.com/itz-sajjad/devops-class02-config-validator/actions/runs/48513893605 and passing run
 https://github.com/itz-sajjad/devops-class02-config-validator/actions/runs/48514102671
+
+## Step 5 - Secret and variable in the pipeline
+
+In the repo: Settings > Secrets and variables > Actions
+
+- secret `DEMO_SECRET` (test value, not a real password)
+- variable `APP_ENV` = `ci`
+
+Added a step `Show secret and variable` in `ci.yml` that echoes both.
+In the log the variable is printed in clear text, the secret is shown as `***`.
+
+- variable: for normal config (not sensitive), visible to anyone who can read the logs
+- secret: encrypted, never shown again after saving, GitHub masks it in the logs
+- in a real project we don't echo secrets at all, masking only works on the exact value
+  (for example a base64 version of it would not be masked)
+- secrets are not given to workflows from forks
