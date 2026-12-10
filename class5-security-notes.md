@@ -96,6 +96,12 @@ Login settings (Settings > Secrets and variables > Actions):
 - secret `DOCKERHUB_TOKEN`, an access token (Read & Write) instead of the account password,
   can be revoked any time without changing the password
 
+Run (#11, commit `01e3b69`), `test` then `deploy` both green:
+https://github.com/itz-sajjad/devops-class02-config-validator/actions/runs/48540680960
+
+Screenshots: `Evidence/class5-step6-pipeline-test-and-deploy.png`, `Evidence/class5-step6-deploy-job-steps.png`,
+`Evidence/class5-step6-dockerhub-image.png`, `Evidence/class5-step6-image-digest.png`
+
 The tag is the commit sha, the digest is the hash of the image content. A tag can be moved to
 another image, the digest can't, so the digest is what proves which image was pushed.
 
