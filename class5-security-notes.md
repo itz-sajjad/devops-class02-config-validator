@@ -42,11 +42,24 @@ App still works with these controls: `Evidence/class5-step2-healthy-app-hardened
 
 ## Step 4 - Failing then passing CI run
 
-Workflow: `.github/workflows/ci.yml` (installs requirements, runs `validator.py valid.env.example` and `test_app.py`).
+Workflow: `.github/workflows/ci.yml` ("Test and publish Flask", the version shown in class).
 
-- Failing run, commit `b8b269e` (changed the expected version in `test_app.py` to `"v99"`):
-  https://github.com/itz-sajjad/devops-class02-config-validator/actions/runs/48513893605
-  Install and validator steps passed, `Run unit tests` failed because `/version` returns `v2`, not `v99`.
-- Passing run, commit `fc8584a` (put back `CODE_VERSION`):
-  https://github.com/itz-sajjad/devops-class02-config-validator/actions/runs/48514102671
+- runs on every pull request and on push to `main`
+- `permissions: contents: read`, so the job can only read the repo
+- `actions/checkout` is pinned to a commit SHA instead of a tag, so it can't change under us
+- creates a venv, installs `requirements.txt` and runs `python -m unittest discover -s tests -v`
+- tests are in the `tests/` folder (`tests/test_app.py`)
+
+Done on the branch `class05-security-ci` with pull request #4:
+https://github.com/itz-sajjad/devops-class02-config-validator/pull/4
+
+- Failing run (#6), commit `029641f`, changed the expected version in `tests/test_app.py` to `"v99"`:
+  https://github.com/itz-sajjad/devops-class02-config-validator/actions/runs/48529771526
+  The test step failed with `AssertionError: 'v2' != 'v99'` (see `Evidence/class5-step4-test-failure-output.txt`).
+- Passing run (#7), commit `4098657`, put back `CODE_VERSION`:
+  https://github.com/itz-sajjad/devops-class02-config-validator/actions/runs/48530193639
   All steps green.
+
+First try (before the workflow from class, tests were still in the root): failing run
+https://github.com/itz-sajjad/devops-class02-config-validator/actions/runs/48513893605 and passing run
+https://github.com/itz-sajjad/devops-class02-config-validator/actions/runs/48514102671
