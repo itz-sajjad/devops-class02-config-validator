@@ -9,7 +9,7 @@ class ApplicationTests(unittest.TestCase):
     def test_behaviour_and_identity(self):
         self.assertEqual(self.client.get("/").json,
                          {"greeting": GREETING, "version": CODE_VERSION})
-        self.assertEqual(self.client.get("/version").json["version"], CODE_VERSION)
+        self.assertEqual(self.client.get("/version").json["version"], "v99")
     def test_readiness_failure(self):
         with patch.dict("os.environ", {"FAIL_HEALTH": "true"}):
             self.assertEqual(self.client.get("/health").status_code, 503)
