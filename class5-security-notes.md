@@ -102,6 +102,14 @@ https://github.com/itz-sajjad/devops-class02-config-validator/actions/runs/48540
 Screenshots: `Evidence/class5-step6-pipeline-test-and-deploy.png`, `Evidence/class5-step6-deploy-job-steps.png`,
 `Evidence/class5-step6-dockerhub-image.png`, `Evidence/class5-step6-image-digest.png`
 
+Result of run #11:
+
+- image: `sajjadscontainers/epita-flask:d43eb5c73c6dc84ca778d1fc348088d43efcac64`
+- digest: `sha256:78d7aa9a4291a5f8c6ccc5d2c948c8732ae033704b1e2c6241cc2fc32448ab54`
+- same digest on Docker Hub for that tag (`78d7aa9a4291`), so the pulled image is the one we pushed
+- the tag is not `01e3b69` because on a pull request `github.sha` is the merge commit GitHub
+  makes for the PR (branch + main), not the last commit of the branch
+
 The tag is the commit sha, the digest is the hash of the image content. A tag can be moved to
 another image, the digest can't, so the digest is what proves which image was pushed.
 
