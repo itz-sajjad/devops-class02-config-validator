@@ -74,6 +74,11 @@ In the repo: Settings > Secrets and variables > Actions
 Added a step `Show secret and variable` in `ci.yml` that echoes both.
 In the log the variable is printed in clear text, the secret is shown as `***`.
 
+Run (#9): https://github.com/itz-sajjad/devops-class02-config-validator/actions/runs/48531391922
+
+Screenshots: `Evidence/class5-step5-repo-secret.png`, `Evidence/class5-step5-repo-variable.png`,
+`Evidence/class5-step5-secret-and-variable-log.png`
+
 - variable: for normal config (not sensitive), visible to anyone who can read the logs
 - secret: encrypted, never shown again after saving, GitHub masks it in the logs
 - in a real project we don't echo secrets at all, masking only works on the exact value
